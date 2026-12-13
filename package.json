@@ -2,25 +2,65 @@
   "name": "ecom",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:e2e": "node scripts/test-e2e.mjs",
+    "test:e2e:ui": "playwright test --ui",
+    "emulators": "firebase emulators:start --project demo-bemotion --only auth,firestore",
+    "emulators:exec": "firebase emulators:exec --project demo-bemotion --only auth,firestore \"npm run test:integration\"",
+    "db:migrate:emulator": "firebase emulators:exec --project demo-bemotion --only firestore \"tsx scripts/run-migrations.ts\"",
+    "db:migrate:dry-run": "firebase emulators:exec --project demo-bemotion --only firestore \"tsx scripts/run-migrations.ts --dry-run\"",
+    "seed:emulator": "firebase emulators:exec --project demo-bemotion --only firestore \"tsx scripts/seed-emulator.ts\""
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.15",
+    "@tanstack/react-query": "^5.108.7",
+    "@tanstack/react-table": "^9.3.1",
+    "class-variance-authority": "^0.7.1",
+    "cloudinary": "^2.11.0",
+    "clsx": "^2.1.1",
+    "firebase": "^13.5.0",
+    "firebase-admin": "^14.6.0",
+    "lucide-react": "^1.91.0",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.93.0",
+    "recharts": "^3.11.3",
+    "server-only": "^0.0.1",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@playwright/test": "^1.58.2",
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^10",
+    "eslint": "^9",
     "eslint-config-next": "16.5.1",
+    "firebase-tools": "15.39.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "firebase-tools": {
+      "tar": "8.1.8"
+    }
   }
 }

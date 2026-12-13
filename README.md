@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BeMotion Commerce
 
-## Getting Started
+BeMotion Commerce is a server-first foundation for a modular e-commerce administration platform. Phase 1 established the Next.js shell and shared API primitives. Phase 2 adds Firebase document schemas and server-side database foundations: validated persistence, cursor pagination, transactional unique keys, audit append and migrations. Admin login/RBAC, business APIs/CRUD, production connectivity and storefront remain planned.
 
-First, run the development server:
+## Requirements
+- Node.js 24.15 or later (`.nvmrc` pins 24.15.0)
+- npm 11+
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Local development
+1. Copy `.env.example` to `.env.local`. Emulator settings target the explicit `demo-bemotion` project; no Admin credentials are needed for local emulator work.
+2. Install packages with `npm ci` on Node 24.15+.
+3. Start the app with `npm run dev` and open [http://localhost:3000](http://localhost:3000).
+4. Check [http://localhost:3000/api/v1/health](http://localhost:3000/api/v1/health).
+5. Install Java 21+ for the current pinned Firebase CLI and start Auth and Firestore emulators with `npm run emulators` for integration work. CLI 15.39.0 warns that a future v16 will require Java 25. Emulator scripts reject non-demo project IDs and non-local hosts. If the CLI cannot write its user update-check cache in a restricted shell, set `XDG_CONFIG_HOME` to a writable temporary directory for that terminal session.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Quality commands
+- `npm run lint`
+- `npm run typecheck`
+- `npm test`
+- `npm run emulators:exec` (Firestore integration test isolated to the local emulator)
+- `npm run test:e2e` after `npm run build` (starts and cleans up a test-owned production server on an available local port; installs Chromium once with `npx playwright install chromium`)
+- `npm run build`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+See [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md), [docs/DATABASE.md](docs/DATABASE.md), [docs/SECURITY.md](docs/SECURITY.md), and root `AGENTS.md` before adding a module. Required manual setup is in [docs/PROGRESS.md](docs/PROGRESS.md).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Dependency security status
+The latest production dependency audit is clean. The full development dependency audit has 13 moderate findings in Firebase CLI's transitive tree; the high `tar` finding and RE2 advisories were remediated. See [docs/SECURITY_TESTING.md](docs/SECURITY_TESTING.md) for package chains, advisories, verification, and mitigation notes.

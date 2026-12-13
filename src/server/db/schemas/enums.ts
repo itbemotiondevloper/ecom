@@ -1,0 +1,14 @@
+export const productPublicationStatuses = ["draft", "scheduled", "published", "archived"] as const;
+export const variantStatuses = ["active", "inactive", "archived"] as const;
+export const inventoryMovementTypes = ["receipt", "adjustment_increase", "adjustment_decrease", "reservation", "release", "consumption", "return_restock"] as const;
+export const reservationStatuses = ["active", "released", "consumed", "expired"] as const;
+export const orderStatuses = ["pending", "confirmed", "processing", "partially_fulfilled", "fulfilled", "cancelled", "completed"] as const;
+export const paymentStatuses = ["pending", "authorized", "partially_paid", "paid", "failed", "partially_refunded", "refunded", "cod_due", "cod_collected"] as const;
+export const fulfillmentStatuses = ["unfulfilled", "partially_fulfilled", "fulfilled", "partially_returned", "returned"] as const;
+export const returnStatuses = ["requested", "approved", "rejected", "in_transit", "received", "inspecting", "restock_approved", "refund_pending", "refunded", "closed"] as const;
+export const paymentMethods = ["razorpay", "cod", "other_online"] as const;
+export const contentStatuses = ["draft", "scheduled", "published", "archived"] as const;
+export const jobStatuses = ["queued", "leased", "succeeded", "retrying", "failed", "dead_letter"] as const;
+export const auditActorTypes = ["admin", "customer", "system", "integration"] as const;
+export const uploadStatuses = ["uploaded", "processing", "failed", "archived"] as const;
+export const uniqueKeyNamespaces = ["product-slug", "category-slug", "blog-slug", "product-sku", "product-variant-combination", "coupon-code", "order-number"] as const;

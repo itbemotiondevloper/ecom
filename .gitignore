@@ -12,6 +12,12 @@
 
 # testing
 /coverage
+/.vitest/
+/test-results/
+/playwright-report/
+/.firebase/
+firebase-debug.log
+firestore-debug.log
 
 # next.js
 /.next/
@@ -32,6 +38,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
