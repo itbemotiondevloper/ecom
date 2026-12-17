@@ -1,6 +1,6 @@
 # BeMotion Commerce
 
-BeMotion Commerce is a server-first foundation for a modular e-commerce administration platform. Phase 1 established the Next.js shell and shared API primitives. Phase 2 adds Firebase document schemas and server-side database foundations: validated persistence, cursor pagination, transactional unique keys, audit append and migrations. Admin login/RBAC, business APIs/CRUD, production connectivity and storefront remain planned.
+BeMotion Commerce is a server-first modular e-commerce administration platform. Phases 1 and 2 established the Next.js shell and Firebase database foundations. Phase 03 admin authentication, session security, RBAC APIs and initial administration interfaces are implemented in progress and remain subject to Phase 03 security verification. Business APIs/CRUD, production connectivity and storefront remain planned.
 
 ## Requirements
 - Node.js 24.15 or later (`.nvmrc` pins 24.15.0)
@@ -21,7 +21,7 @@ BeMotion Commerce is a server-first foundation for a modular e-commerce administ
 - `npm run test:e2e` after `npm run build` (starts and cleans up a test-owned production server on an available local port; installs Chromium once with `npx playwright install chromium`)
 - `npm run build`
 
-See [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md), [docs/DATABASE.md](docs/DATABASE.md), [docs/SECURITY.md](docs/SECURITY.md), and root `AGENTS.md` before adding a module. Required manual setup is in [docs/PROGRESS.md](docs/PROGRESS.md).
+For emulator-only Super Admin provisioning and admin login, see [docs/PROGRESS.md](docs/PROGRESS.md). See [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md), [docs/DATABASE.md](docs/DATABASE.md), [docs/SECURITY.md](docs/SECURITY.md), and root `AGENTS.md` before adding a module.
 
 ## Dependency security status
 The latest production dependency audit is clean. The full development dependency audit has 13 moderate findings in Firebase CLI's transitive tree; the high `tar` finding and RE2 advisories were remediated. See [docs/SECURITY_TESTING.md](docs/SECURITY_TESTING.md) for package chains, advisories, verification, and mitigation notes.

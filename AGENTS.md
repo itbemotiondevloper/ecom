@@ -2,8 +2,8 @@
 
 ## Project status and scope
 - This repository is a Next.js modular monolith for a future e-commerce administration platform.
-- Implemented now: Phase 1 shell/API foundation and Phase 2 Firebase schema/database primitives as described in `docs/PROGRESS.md`.
-- Planned: admin authentication and authorization, business modules, integrations with live credentials, customer storefront. Do not describe planned functionality as working.
+- Implemented now: Phase 1 shell/API foundation and Phase 2 Firebase schema/database primitives. Phase 03 admin authentication, RBAC, CSRF and admin interfaces are under implementation and are not production-ready until `docs/PROGRESS.md` marks their security tests complete.
+- Planned: business modules, integrations with live credentials, customer storefront. Do not describe planned functionality as working.
 - Keep the current roadmap boundary unless the user explicitly changes it. Do not imply planned modules are implemented.
 
 ## Architecture and code organization

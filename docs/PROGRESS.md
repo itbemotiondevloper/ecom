@@ -17,8 +17,18 @@ Updated: 2026-12-13
 - Added the supplied public Firebase web configuration to ignored `.env.local`; its client SDK points to local Auth/Firestore emulators. No Admin credentials or live service connectivity were configured.
 - Added data dictionary, relationship, index, migration, backup/recovery and business-rule documentation.
 
+## Phase 03 implementation status (in progress; not production-ready)
+- Added Firebase Auth ID-token exchange for revocable HTTP-only session cookies, session registry/revocation checks, email verification and recent-auth checks, an emulator-only Super Admin bootstrap, and login/logout/current-session endpoints.
+- Added a code-owned permission catalogue, protected system roles, role/user/audit query and mutation APIs, server-side permission checks, CSRF double-submit/origin checks, and Firestore-backed rate-limit counters.
+- Added functional login, admin shell, dashboard/profile, administrator and role management, and read-only audit log interfaces backed by these APIs.
+- Added Firestore indexes for admin and audit query patterns and TTL field overrides for session/rate-limit cleanup.
+- Added focused unit coverage for permission delegation and CSRF checks. The existing emulator suite still covers only the Phase 2 database foundation; Phase 3-specific emulator and authenticated browser regression coverage remains incomplete.
+- Phase 3 is not marked complete: full security review, Phase 3 emulator tests, authenticated Playwright coverage, CSP/security headers, delivery of invitation email, MFA, and production bootstrap/deployment are pending. The default Turbopack production build could not create a Windows junction in the sandbox; `npm run build -- --webpack` passed.
+- Latest checks: 16 unit tests, 14 emulator integration tests, and 3 Playwright tests pass. Lint, typecheck, and `npm run build -- --webpack` pass. Emulator execution uses a temporary writable CLI config directory and exits 0. E2E verifies the health endpoint, login screen, and anonymous API rejection; authenticated browser flows remain pending.
+
 ## Not implemented
-- Admin login/sessions, RBAC, CSRF, persistent rate limiting, protected admin APIs, and audit wiring into business operations.
+- Catalog, inventory, orders, customers, payment/shipping/refund, CMS/marketing, analytics, and storefront modules.
+- Admin authentication is currently local/emulator-focused; invitation emails are not delivered, MFA is not implemented, and no production Super Admin provisioning path is available.
 - Product/catalog, inventory, orders, customers, payment/shipping/refund, CMS/marketing, analytics, or storefront features.
 - No production Firebase Admin or Cloudinary secrets were configured, and no external connection has been verified.
 
@@ -55,7 +65,7 @@ Pagination is not snapshot isolation across requests: inserts before a cursor ma
 - Security advisories could not be queried because npm registry DNS was unavailable; rerun both audit commands with registry access.
 - The Codex process environment still inherits stale Java 8 `JAVA_HOME`; the JDK 21 install is present and machine-level configuration is correct, but a fresh terminal/Codex process is needed to inherit it by default.
 - Firebase CLI's Java 21 deprecation warning means JDK 25 is required before moving to Firebase CLI v16.
-- Phase 03 authentication/RBAC has not started.
+- Phase 03 security regression coverage and production readiness remain pending as listed above.
 
 ## Phase 02.2 dependency security remediation
 

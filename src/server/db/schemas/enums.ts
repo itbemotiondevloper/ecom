@@ -11,4 +11,4 @@ export const contentStatuses = ["draft", "scheduled", "published", "archived"] a
 export const jobStatuses = ["queued", "leased", "succeeded", "retrying", "failed", "dead_letter"] as const;
 export const auditActorTypes = ["admin", "customer", "system", "integration"] as const;
 export const uploadStatuses = ["uploaded", "processing", "failed", "archived"] as const;
-export const uniqueKeyNamespaces = ["product-slug", "category-slug", "blog-slug", "product-sku", "product-variant-combination", "coupon-code", "order-number"] as const;
+export const uniqueKeyNamespaces = ["product-slug", "category-slug", "brand-slug", "blog-slug", "page-slug", "collection-slug", "attribute-key", "location-slug", "role-slug", "product-sku", "product-variant-combination", "coupon-code", "order-number"] as const;

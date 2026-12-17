@@ -1,8 +1,10 @@
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { get } from "node:http";
 import { createServer } from "node:net";
 import { resolve } from "node:path";
 import process from "node:process";
+import { homedir } from "node:os";
 
 const cwd = process.cwd();
 const nextCli = resolve(cwd, "node_modules/next/dist/bin/next");
@@ -84,15 +86,16 @@ function waitForExit(child, timeoutMs) {
 
 const port = await availablePort();
 const baseUrl = `http://127.0.0.1:${port}`;
+const testServerEnv = { ...process.env, SESSION_COOKIE_SECRET: randomBytes(32).toString("base64url") };
 let server;
 let testProcess;
 let exitCode = 1;
 
 try {
-  server = launch(process.execPath, [nextCli, "start", "--hostname", "127.0.0.1", "--port", String(port)], process.env);
+  server = launch(process.execPath, [nextCli, "start", "--hostname", "127.0.0.1", "--port", String(port)], testServerEnv);
   await waitForHealth(server, baseUrl);
   process.stdout.write("[e2e] Local production server is ready.\n");
-  testProcess = launch(process.execPath, [playwrightCli, "test"], { ...process.env, PLAYWRIGHT_BASE_URL: baseUrl });
+  testProcess = launch(process.execPath, [playwrightCli, "test"], { ...process.env, PLAYWRIGHT_BASE_URL: baseUrl, ...(process.platform === "win32" ? { PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH ?? resolve(homedir(), "AppData/Local/ms-playwright") } : {}) });
   const result = await testProcess.exited;
   exitCode = result.code ?? (result.signal ? 1 : 0);
   process.stdout.write(`[e2e] Playwright process exited with code ${exitCode}.\n`);

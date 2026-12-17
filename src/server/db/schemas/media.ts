@@ -11,3 +11,4 @@ export const mediaAssetWriteSchema = z.object({
   uploadStatus: z.enum(uploadStatuses), uploadedBy: documentIdSchema,
 }).strict();
 export const mediaAssetDocumentSchema = mediaAssetWriteSchema.extend(persistedMetadataSchema.shape);
+export const mediaUpdateSchema = z.object({ altText: z.string().max(500), tags: boundedStringArray(30) }).strict();

@@ -1,6 +1,6 @@
 # Security baseline
 
-Phase 1 includes a default-deny Firestore client rules file, server-only markers for privileged integrations, Zod environment parsing, and generic API error handling. Admin sign-in, authorization, sessions, CSRF, persistent rate limiting, audit writes, payment webhooks, and signed upload endpoints are **not implemented**.
+Phase 1 includes a default-deny Firestore client rules file, server-only markers for privileged integrations, Zod environment parsing, and generic API error handling. Phase 03 now implements emulator-focused administrator sign-in/session, RBAC, CSRF, Firestore-backed rate limits, protected admin APIs and audit reads/writes. This feature set remains in progress until its dedicated emulator and authenticated E2E security tests pass. Payment webhooks and signed upload endpoints are not implemented.
 
 ## Required before privileged functionality
 - Verify Firebase ID tokens server-side, exchange them for revocable HTTP-only session cookies, and validate/revoke sessions on every request. Cookies must use Secure in production, HttpOnly, SameSite=Lax/Strict, narrow Path, and a `__Host-` prefix only when its constraints are satisfied.
@@ -15,4 +15,4 @@ Phase 1 includes a default-deny Firestore client rules file, server-only markers
 No production credentials are required for the Phase 1 shell. Keep `.env.local`, service account files, and generated secrets out of Git.
 # Phase 2 database controls
 
-Server-only Firestore/Admin modules are guarded by `server-only`; the Admin adapter refuses production project IDs when emulator mode is configured. Emulator scripts pin a demo project and local hosts. The Firestore client rules default deny. Zod document validation, allowlisted pagination and atomic unique-key helpers are implemented. Audit append and migration runner primitives exist but are not yet connected to protected business endpoints. Admin session auth, RBAC, CSRF, persistent rate limits, signed upload endpoint, payment webhooks and production secret provisioning remain unimplemented.
+Server-only Firestore/Admin modules are guarded by `server-only`; the Admin adapter refuses production project IDs when emulator mode is configured. Emulator scripts pin a demo project and local hosts. The Firestore client rules default deny. Zod document validation, allowlisted pagination, atomic unique-key helpers, admin session auth, RBAC, CSRF, persistent rate limits, protected admin APIs and audit events are implemented and tested locally. CSP and baseline browser security headers are configured. Authenticated browser workflows, MFA, invitation email delivery, production bootstrap, signed upload endpoints and payment webhooks remain incomplete.

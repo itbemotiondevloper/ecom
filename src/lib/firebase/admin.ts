@@ -4,15 +4,17 @@ import { getFirestore } from "firebase-admin/firestore";
 import { getServerEnv } from "@/config/env";
 import { assertEmulatorOnly, emulatorProjectId } from "@/lib/firebase/emulator-safety";
 
-export function getAdminFirestore() {
+export function getAdminApp() {
   const env = getServerEnv();
   const emulatorHost = env.FIRESTORE_EMULATOR_HOST;
   const projectId = env.FIREBASE_PROJECT_ID ?? process.env.GCLOUD_PROJECT ?? process.env.GOOGLE_CLOUD_PROJECT;
-  if (emulatorHost) assertEmulatorOnly({ projectId: projectId ?? emulatorProjectId, firestoreHost: emulatorHost, authHost: env.FIREBASE_AUTH_EMULATOR_HOST });
+  if (emulatorHost || env.FIREBASE_AUTH_EMULATOR_HOST) {
+    assertEmulatorOnly({ projectId: projectId ?? emulatorProjectId, firestoreHost: emulatorHost ?? "127.0.0.1:8080", authHost: env.FIREBASE_AUTH_EMULATOR_HOST });
+  }
   const existingApp = getApps()[0];
   if (existingApp) {
     if (emulatorHost && existingApp.options.projectId !== emulatorProjectId) throw new Error("Refusing to use a Firebase app outside the demo emulator project");
-    return getFirestore(existingApp);
+    return existingApp;
   }
   const options = emulatorHost
     ? { projectId: emulatorProjectId }
@@ -23,5 +25,9 @@ export function getAdminFirestore() {
           : applicationDefault(),
       };
   const app = initializeApp(options);
-  return getFirestore(app);
+  return app;
+}
+
+export function getAdminFirestore() {
+  return getFirestore(getAdminApp());
 }

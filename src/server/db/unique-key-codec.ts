@@ -17,7 +17,7 @@ export function normalizeUniqueKey(namespace: UniqueKeyNamespace, rawValue: stri
   }
   if (namespace === "product-variant-combination") return value;
   const normalized = value.toLocaleUpperCase("en-US").replace(/\s+/g, "-");
-  const pattern = namespace === "product-sku" ? /^[A-Z0-9][A-Z0-9._-]{0,79}$/ : /^[A-Z0-9][A-Z0-9-]{0,79}$/;
+  const pattern = namespace === "product-sku" || namespace === "attribute-key" ? /^[A-Z0-9][A-Z0-9._-]{0,79}$/ : /^[A-Z0-9][A-Z0-9-]{0,79}$/;
   if (!pattern.test(normalized)) throw new Error("Unique key contains unsupported characters");
   return normalized;
 }

@@ -7,7 +7,8 @@ import { readValidatedDocument } from "@/server/db/serialization";
 
 const directionSchema = z.enum(["asc", "desc"]);
 const filterOperatorSchema = z.enum(["==", "<", "<=", ">", ">=", "in", "array-contains"]);
-const filterValueSchema = z.union([z.string().max(500), z.number().finite(), z.boolean(), z.array(z.union([z.string().max(200), z.number().finite(), z.boolean()])).min(1).max(10)]);
+const timestampFilterValueSchema = z.object({ seconds: z.number().int().safe(), nanoseconds: z.number().int().min(0).max(999_999_999) }).strict();
+const filterValueSchema = z.union([z.string().max(500), z.number().finite(), z.boolean(), z.array(z.union([z.string().max(200), z.number().finite(), z.boolean()])).min(1).max(10), timestampFilterValueSchema]);
 const cursorBaseShape = { version: z.literal(1), sortField: z.string().min(1).max(100), direction: directionSchema, documentId: z.string().min(1).max(150).regex(/^[^/]+$/), queryDigest: z.string().regex(/^[a-f0-9]{64}$/) };
 const cursorPayloadSchema = z.discriminatedUnion("valueType", [
   z.object({ ...cursorBaseShape, valueType: z.literal("string"), value: z.string().max(500) }).strict(),
@@ -33,7 +34,7 @@ function encodeCursor(payload: z.infer<typeof cursorPayloadSchema>): string {
 }
 
 function queryDigest(collectionPath: string, filters: readonly ApprovedFilter[] = []): string {
-  const canonical = filters.map((filter) => filterSchema.parse(filter)).sort((a, b) => a.field.localeCompare(b.field));
+  const canonical = filters.map((filter) => filterSchema.parse(filter)).sort((a, b) => a.field.localeCompare(b.field) || a.operator.localeCompare(b.operator) || JSON.stringify(a.value).localeCompare(JSON.stringify(b.value)));
   return createHash("sha256").update(JSON.stringify({ collectionPath, filters: canonical })).digest("hex");
 }
 
@@ -77,13 +78,26 @@ export function buildApprovedQuery(reference: CollectionReference<DocumentData>,
   if ((options.filters?.length ?? 0) > 5) throw new Error("At most five approved filters may be combined");
   let query: Query<DocumentData> = reference;
   const seenFields = new Set<string>();
+  const seenOperators = new Map<string, Set<string>>();
   for (const rawFilter of options.filters ?? []) {
     const filter = filterSchema.parse(rawFilter);
     if (!options.allowedFilters.includes(filter.field)) throw new Error("Unsupported filter field");
-    if (seenFields.has(filter.field)) throw new Error("A field may be filtered only once");
-    seenFields.add(filter.field);
-    query = query.where(filter.field, filter.operator, filter.value);
+    if (seenFields.has(filter.field)) {
+      const operators = seenOperators.get(filter.field) ?? new Set<string>();
+      const lower = [">", ">="].includes(filter.operator);
+      const upper = ["<", "<=", "in", "array-contains", "=="].includes(filter.operator);
+      if (!lower && !upper || operators.has(filter.operator) || [...operators].some((operator) => (lower && [">", ">="].includes(operator)) || (upper && ["<", "<=", "in", "array-contains", "=="].includes(operator)))) throw new Error("A field may have at most one lower and one upper range filter");
+      operators.add(filter.operator); seenOperators.set(filter.field, operators);
+    } else {
+      seenFields.add(filter.field);
+      seenOperators.set(filter.field, new Set([filter.operator]));
+    }
+    const value = typeof filter.value === "object" && !Array.isArray(filter.value) ? new Timestamp(filter.value.seconds, filter.value.nanoseconds) : filter.value;
+    query = query.where(filter.field, filter.operator, value);
   }
+  // Always append __name__ as the final deterministic tie-breaker so duplicate
+  // sort values never skip or repeat across pages. Firestore composite indexes
+  // implicitly include the document name as the final field.
   return query.orderBy(options.sortField, options.direction).orderBy(FieldPath.documentId(), options.direction);
 }
 

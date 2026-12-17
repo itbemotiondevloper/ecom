@@ -10,7 +10,7 @@ Phase 02.1 checks use the Firebase Local Emulator Suite only. `emulators:exec` p
 
 Unit tests run separately through `npm test`; emulator-backed tests run through `npm run emulators:exec`. The integration config includes only `tests/integration/**/*.test.ts` and does not merge unit test globs.
 
-No production project, credentials, customer data, Auth users, live payment provider or Cloudinary account is used in these tests. The Auth emulator is started for future session tests; Phase 03 auth/session behavior is not yet implemented or verified.
+No production project, credentials, customer data, live payment provider or Cloudinary account is used in tests. Phase 03 unit and Auth/Firestore emulator tests cover permission delegation, CSRF binding, protected API denial, Super Admin bootstrap and session creation/verification. E2E currently covers public health, login screen, and anonymous admin API rejection; full authenticated workflows remain pending.
 
 `npm audit --omit=dev` and `npm audit` require npm registry access. If DNS/network access is unavailable, the result is **unverified**, not a clean audit. Firebase CLI may need a writable temporary `XDG_CONFIG_HOME` in restricted Windows sessions because its update notifier writes to the user config store.
 

@@ -1,5 +1,5 @@
 export const rootCollections = {
-  users: "users", adminProfiles: "adminProfiles", roles: "roles", auditLogs: "auditLogs", rateLimits: "rateLimits",
+  adminUsers: "adminUsers", adminSessions: "adminSessions", roles: "roles", auditLogs: "auditLogs", rateLimits: "rateLimits",
   products: "products", categories: "categories", brands: "brands", collections: "collections", attributes: "attributes", productReviews: "productReviews",
   warehouses: "warehouses", inventory: "inventory", inventoryMovements: "inventoryMovements", inventoryReservations: "inventoryReservations",
   customerProfiles: "customerProfiles", customerGroups: "customerGroups", contactQueries: "contactQueries", supportTickets: "supportTickets",
