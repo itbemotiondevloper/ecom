@@ -1,89 +1,166 @@
 import Link from "next/link";
-import { ArrowRight, Star } from "lucide-react";
+import type { ReactNode } from "react";
 import type { StorefrontBlogSummary, StorefrontProduct } from "@/features/storefront/types";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 
-export function formatMoney(currency: string, minor: number): string {
-  try {
-    return new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 0 }).format(minor / 100);
-  } catch {
-    return `${currency} ${(minor / 100).toFixed(0)}`;
-  }
+function formatMoney(minor: number, currency = "INR") {
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 2 }).format(minor / 100);
 }
 
-export function SectionHeader({ eyebrow, title, description, href, cta }: { eyebrow: string; title: string; description?: string; href?: string; cta?: string }) {
+export function SectionHeader({
+  eyebrow,
+  title,
+  href,
+  cta = "View all",
+}: {
+  eyebrow?: string;
+  title: string;
+  href?: string;
+  cta?: string;
+}) {
   return (
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-8 flex items-end justify-between gap-4 border-b border-[var(--sf-border)] pb-4">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">{eyebrow}</p>
-        <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{title}</h2>
-        {description && <p className="mt-2 max-w-xl text-sm leading-6 text-ink-soft">{description}</p>}
+        {eyebrow && (
+          <p className="text-[11px] uppercase tracking-[0.16em] text-[var(--sf-muted)]">{eyebrow}</p>
+        )}
+        <h2 className="mt-1 text-2xl font-light tracking-tight text-[var(--sf-ink)] sm:text-3xl">{title}</h2>
       </div>
-      {href && cta && (
-        <Link href={href} className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink transition hover:border-brand hover:text-brand">
-          {cta} <ArrowRight className="size-4" />
+      {href && (
+        <Link
+          href={href}
+          className="text-xs uppercase tracking-[0.12em] text-[var(--sf-ink)] underline underline-offset-4 transition-colors hover:text-[var(--sf-muted)]"
+        >
+          {cta}
         </Link>
       )}
     </div>
   );
 }
 
-export function ProductCard({ product }: { product: Pick<StorefrontProduct, "name" | "slug" | "image" | "priceMinor" | "compareAtMinor" | "currency" | "shortDescription" | "featured"> }) {
-  const discount = product.compareAtMinor && product.compareAtMinor > product.priceMinor ? Math.round(((product.compareAtMinor - product.priceMinor) / product.compareAtMinor) * 100) : 0;
+export function ProductCard({ product }: { product: StorefrontProduct }) {
+  const image = product.images[0] ?? product.variants.find((v) => v.imageUrl)?.imageUrl;
+  const secondaryImage = product.images[1];
+  const price = product.priceMinor;
+  const mrp = product.variants.find((v) => v.sellingPriceMinor === price)?.mrpMinor ?? 0;
+  const hasDiscount = mrp > price;
+
   return (
-    <Link href={`/products/${product.slug}`} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-pop">
-      <div className="relative aspect-[4/3] overflow-hidden bg-surface-3">
-        {product.image ? (
-          // Remote storefront imagery comes from Cloudinary URLs outside the Next image loader.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.image} alt={product.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+    <Link href={`/products/${product.slug}`} className="group block">
+      <div className="relative aspect-[3/4] overflow-hidden bg-[var(--sf-surface-alt)]">
+        {image ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={typeof image === "string" ? image : image.url}
+              alt={typeof image === "string" ? product.name : image.alt || product.name}
+              className={`h-full w-full object-cover transition-all duration-500 ${
+                secondaryImage ? "group-hover:opacity-0" : "group-hover:scale-[1.03]"
+              }`}
+            />
+            {secondaryImage && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={secondaryImage.url}
+                alt={secondaryImage.alt || product.name}
+                className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+              />
+            )}
+          </>
         ) : (
-          <div className="grid h-full w-full place-items-center bg-gradient-to-br from-brand-soft via-surface-3 to-surface-2 text-lg font-semibold text-brand-ink">{product.name.slice(0, 2).toUpperCase()}</div>
+          <div className="grid h-full place-items-center text-[11px] uppercase tracking-[0.14em] text-[var(--sf-muted)]">
+            No image
+          </div>
         )}
-        <div className="absolute left-3 top-3 flex gap-1.5">
-          {product.featured && <Badge variant="brand">Featured</Badge>}
-          {discount > 0 && <Badge variant="danger">{discount}% off</Badge>}
-        </div>
       </div>
-      <div className="flex flex-1 flex-col gap-1.5 p-4">
-        <h3 className="line-clamp-1 font-medium text-ink">{product.name}</h3>
-        <p className="line-clamp-2 min-h-[2.4rem] text-xs leading-5 text-muted">{product.shortDescription || "Thoughtfully crafted for everyday use."}</p>
-        <div className="mt-auto flex items-baseline gap-2 pt-2">
-          <span className="text-base font-semibold tabular-nums text-ink">{formatMoney(product.currency, product.priceMinor)}</span>
-          {product.compareAtMinor && product.compareAtMinor > product.priceMinor && <span className="text-xs tabular-nums text-muted line-through">{formatMoney(product.currency, product.compareAtMinor)}</span>}
+      <div className="mt-3 space-y-1">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="text-sm font-normal text-[var(--sf-ink)] transition-colors group-hover:text-[var(--sf-muted)]">
+            {product.name}
+          </h3>
+          <div className="shrink-0 text-right text-sm text-[var(--sf-ink)]">
+            <span>{formatMoney(price, product.currency)}</span>
+            {hasDiscount && (
+              <span className="ml-2 text-xs text-[var(--sf-muted)] line-through">
+                {formatMoney(mrp, product.currency)}
+              </span>
+            )}
+          </div>
         </div>
+        {product.variants.length > 1 && (
+          <p className="text-[11px] tracking-[0.04em] text-[var(--sf-muted)]">
+            {product.variants.length} options
+          </p>
+        )}
       </div>
     </Link>
   );
 }
 
-export function ProductGrid({ products, className }: { products: StorefrontProduct[]; className?: string }) {
+export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
+  return (
+    <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.12em] text-[var(--sf-muted)]">
+      {items.map((item, idx) => (
+        <span key={item.label} className="flex items-center gap-2">
+          {idx > 0 && <span>/</span>}
+          {item.href ? (
+            <Link href={item.href} className="transition-colors hover:text-[var(--sf-ink)]">
+              {item.label}
+            </Link>
+          ) : (
+            <span className="text-[var(--sf-ink)]">{item.label}</span>
+          )}
+        </span>
+      ))}
+    </nav>
+  );
+}
+
+export function EmptyState({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="border border-[var(--sf-border)] bg-[var(--sf-surface)] px-6 py-16 text-center">
+      <p className="text-base font-normal text-[var(--sf-ink)]">{title}</p>
+      <p className="mx-auto mt-2 max-w-md text-xs leading-6 text-[var(--sf-muted)]">{description}</p>
+      {action && <div className="mt-6">{action}</div>}
+    </div>
+  );
+}
+
+export function ProductGrid({ products }: { products: StorefrontProduct[] }) {
   if (products.length === 0) {
-    return <div className="rounded-2xl border border-dashed border-line bg-surface p-12 text-center text-sm text-muted">Nothing published here yet. Check back soon.</div>;
+    return (
+      <EmptyState
+        title="No products found"
+        description="Nothing published here yet. Check back soon."
+      />
+    );
   }
-  return <div className={cn("grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4", className)}>{products.map((product) => <ProductCard key={product.id} product={product} />)}</div>;
+  return (
+    <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+      {products.map((product) => (
+        <ProductCard key={product.id} product={product} />
+      ))}
+    </div>
+  );
 }
 
 export function BlogCard({ post }: { post: StorefrontBlogSummary }) {
   return (
-    <Link href={`/blogs/${post.slug}`} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:-translate-y-0.5 hover:shadow-pop">
-      <div className="aspect-[16/9] overflow-hidden bg-surface-3">
-        {post.coverImageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={post.coverImageUrl} alt={post.title} className="h-full w-full object-cover" />
-        ) : <div className="h-full w-full bg-gradient-to-br from-brand-soft to-surface-2" />}
-      </div>
-      <div className="flex flex-1 flex-col gap-2 p-5">
-        <div className="flex items-center gap-2 text-[11px] uppercase tracking-wide text-muted"><span>{post.category || "Journal"}</span><span aria-hidden>·</span><span>{new Date(post.publishedAt).toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" })}</span></div>
-        <h3 className="font-medium leading-snug text-ink">{post.title}</h3>
-        <p className="line-clamp-2 text-xs leading-5 text-muted">{post.excerpt}</p>
-        <span className="mt-auto pt-3 text-xs font-medium text-brand">Read article →</span>
-      </div>
+    <Link href={`/blogs/${post.slug}`} className="group block border-t border-[var(--sf-border)] pt-5">
+      <p className="text-[11px] uppercase tracking-[0.14em] text-[var(--sf-muted)]">{post.category || "Journal"}</p>
+      <h3 className="mt-2 text-base font-normal text-[var(--sf-ink)] group-hover:text-[var(--sf-muted)]">
+        {post.title}
+      </h3>
+      {post.excerpt && (
+        <p className="mt-2 line-clamp-2 text-xs leading-6 text-[var(--sf-ink-soft)]">{post.excerpt}</p>
+      )}
     </Link>
   );
-}
-
-export function RatingStars({ rating }: { rating: number }) {
-  return <span className="inline-flex items-center gap-0.5 text-warning">{Array.from({ length: 5 }).map((_, index) => <Star key={index} className={cn("size-3.5", index < rating ? "fill-current" : "opacity-30")} />)}</span>;
 }

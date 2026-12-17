@@ -153,3 +153,18 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+.storefront-theme {
+  --sf-bg: #faf8f5;
+  --sf-surface: #ffffff;
+  --sf-surface-alt: #f2efe9;
+  --sf-ink: #141413;
+  --sf-ink-soft: #4a4843;
+  --sf-muted: #78756e;
+  --sf-border: #e5e1da;
+  --sf-border-strong: #c9c3b8;
+  --sf-accent: #141413;
+  --sf-accent-hover: #2c2a27;
+  background-color: var(--sf-bg);
+  color: var(--sf-ink);
+}

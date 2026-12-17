@@ -95,6 +95,9 @@ function addEvent(transaction: FirebaseFirestore.Transaction, ref: FirebaseFires
 
 export async function updateOrderStatus(actor: CurrentAdmin, id: string, input: unknown, requestId: string) {
   const parsed = z.object({ status: orderStatusSchema, note: z.string().trim().max(2000).default("") }).strict().parse(input);
+  if (parsed.status === "cancelled") {
+    return cancelOrder(actor, id, { reason: parsed.note.trim().length >= 3 ? parsed.note.trim() : "Cancelled via status update" }, requestId);
+  }
   const db = getDatabase();
   const ref = db.collection("orders").doc(id);
   await db.runTransaction(async (transaction) => {

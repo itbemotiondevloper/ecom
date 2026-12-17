@@ -44,7 +44,7 @@ function productRefinements(value: z.infer<typeof productFieldsSchema>, context:
 
 export const productWriteSchema = productFieldsSchema.superRefine(productRefinements);
 export const productUpdateSchema = productFieldsSchema.partial().strict().refine((value) => Object.keys(value).length > 0, { message: "At least one field is required" });
-export const productDocumentSchema = productFieldsSchema.safeExtend(persistedMetadataSchema.shape).superRefine(productRefinements);
+export const productDocumentSchema = productFieldsSchema.safeExtend(persistedMetadataSchema.shape).passthrough().superRefine(productRefinements);
 
 export const variantAttributeSchema = z.object({ attributeId: documentIdSchema, valueKey: z.string().trim().min(1).max(100), label: z.string().trim().min(1).max(120) }).strict();
 export const productVariantFieldsSchema = z.object({

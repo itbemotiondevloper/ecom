@@ -3,7 +3,7 @@ import { z } from "zod";
 import { AppError } from "@/lib/api/errors";
 import { validateJson } from "@/lib/api/validate";
 import { apiResponse } from "@/server/security/api-handler";
-import { csrfCookieNames, verifyCsrf } from "@/server/security/csrf";
+import { verifyStorefrontOrigin } from "@/server/security/csrf";
 import { consumeRateLimit, requireRateLimit } from "@/server/security/rate-limit";
 import { validateCoupon } from "@/server/services/coupons";
 
@@ -22,10 +22,7 @@ const schema = z.object({
 
 export function POST(request: NextRequest) {
   return apiResponse(request, async () => {
-    const names = csrfCookieNames();
-    const preAuth = request.cookies.get(names.preauth)?.value;
-    if (!preAuth) throw new AppError("CSRF_REJECTED", "A valid CSRF context is required", 403);
-    verifyCsrf(request, `pre:${preAuth}`);
+    verifyStorefrontOrigin(request);
     const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "anonymous";
     requireRateLimit(await consumeRateLimit("storefront.coupon", ip, { limit: 10, windowSeconds: 300 }));
     const body = await validateJson(request, schema);
