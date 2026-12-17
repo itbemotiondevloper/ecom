@@ -39,11 +39,12 @@ function formatMoney(minor: number, currency = "INR") {
 
 export default function CustomerAccountPage() {
   const router = useRouter();
-  const [tab, setTab] = useState<"overview" | "orders" | "addresses" | "profile">("overview");
+  const [tab, setTab] = useState<"overview" | "orders" | "addresses" | "wishlist" | "profile">("overview");
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
+  const [wishlistIds, setWishlistIds] = useState<string[]>([]);
   const [addrForm, setAddrForm] = useState({ label: "Home", fullName: "", phone: "", line1: "", city: "", state: "", postalCode: "" });
   const [profileMsg, setProfileMsg] = useState("");
 
@@ -57,14 +58,17 @@ export default function CustomerAccountPage() {
           return;
         }
         setProfile(meJson.data.customer);
-        const [ordRes, addrRes] = await Promise.all([
+        const [ordRes, addrRes, wishRes] = await Promise.all([
           fetch("/api/v1/storefront/account/orders", { cache: "no-store" }),
           fetch("/api/v1/storefront/account/addresses", { cache: "no-store" }),
+          fetch("/api/v1/storefront/account/wishlist", { cache: "no-store" }),
         ]);
         const ordJson = (await ordRes.json()) as { data?: { orders: CustomerOrder[] } };
         const addrJson = (await addrRes.json()) as { data?: { addresses: CustomerAddress[] } };
+        const wishJson = (await wishRes.json()) as { data?: { productIds: string[] } };
         setOrders(ordJson.data?.orders ?? []);
         setAddresses(addrJson.data?.addresses ?? []);
+        setWishlistIds(wishJson.data?.productIds ?? []);
       } finally {
         setLoading(false);
       }
@@ -132,7 +136,7 @@ export default function CustomerAccountPage() {
       </div>
 
       <div className="flex flex-wrap gap-3 border-b border-[var(--sf-border)] pb-4 text-[11px] uppercase tracking-[0.12em]">
-        {(["overview", "orders", "addresses", "profile"] as const).map((t) => (
+        {(["overview", "orders", "addresses", "wishlist", "profile"] as const).map((t) => (
           <button
             key={t}
             type="button"
@@ -172,13 +176,13 @@ export default function CustomerAccountPage() {
             </div>
           ) : (
             orders.map((order) => (
-              <div key={order.id} className="flex flex-wrap items-center justify-between gap-4 border border-[var(--sf-border)] bg-[var(--sf-surface)] p-5 text-xs">
+              <Link key={order.id} href={`/account/orders/${order.id}`} className="flex flex-wrap items-center justify-between gap-4 border border-[var(--sf-border)] bg-[var(--sf-surface)] p-5 text-xs transition-colors hover:border-[var(--sf-ink)]">
                 <div>
                   <p className="font-mono font-medium text-[var(--sf-ink)]">{order.orderNumber}</p>
                   <p className="mt-1 text-[var(--sf-muted)]">{new Date(order.createdAt).toLocaleDateString()} · {order.status}</p>
                 </div>
                 <p className="text-sm text-[var(--sf-ink)]">{formatMoney(order.totalMinor, order.currency)}</p>
-              </div>
+              </Link>
             ))
           )}
         </div>
@@ -211,6 +215,36 @@ export default function CustomerAccountPage() {
             </div>
             <button type="submit" className="h-10 w-full bg-[var(--sf-accent)] text-xs uppercase tracking-[0.12em] text-white">Save Address</button>
           </form>
+        </div>
+      )}
+
+      {tab === "wishlist" && (
+        <div className="space-y-3">
+          {wishlistIds.length === 0 ? (
+            <div className="border border-[var(--sf-border)] bg-[var(--sf-surface)] p-8 text-center text-xs text-[var(--sf-muted)]">
+              Your wishlist is empty. <Link href="/products" className="text-[var(--sf-ink)] underline">Browse products</Link>
+            </div>
+          ) : (
+            wishlistIds.map((pid) => (
+              <div key={pid} className="flex items-center justify-between border border-[var(--sf-border)] bg-[var(--sf-surface)] p-4 text-xs">
+                <span className="font-mono text-[var(--sf-ink)]">Product ID: {pid}</span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await fetch("/api/v1/storefront/account/wishlist", {
+                      method: "DELETE",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ productId: pid }),
+                    });
+                    setWishlistIds((prev) => prev.filter((id) => id !== pid));
+                  }}
+                  className="text-rose-700 underline"
+                >
+                  Remove
+                </button>
+              </div>
+            ))
+          )}
         </div>
       )}
 

@@ -40,6 +40,11 @@ export function writeCart(items: CartItem[]): void {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
   window.dispatchEvent(new Event(CART_EVENT));
+  void fetch("/api/v1/storefront/account/cart", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ items }),
+  }).catch(() => {});
 }
 
 export function addToCart(item: Omit<CartItem, "quantity">, quantity = 1): void {
@@ -469,6 +474,7 @@ export function CartView() {
 }
 
 import { useRouter } from "next/navigation";
+import { WishlistButton } from "@/features/storefront/wishlist-button";
 import type { StorefrontProduct } from "@/features/storefront/types";
 
 export function ProductBuyPanel({
@@ -612,13 +618,16 @@ export function ProductBuyPanel({
         </button>
       </div>
 
-      <button
-        type="button"
-        onClick={() => handleAdd(true)}
-        className="h-11 w-full border border-[var(--sf-ink)] bg-transparent text-xs uppercase tracking-[0.14em] text-[var(--sf-ink)] transition-colors hover:bg-[var(--sf-ink)] hover:text-white"
-      >
-        Buy Now (COD)
-      </button>
+      <div className="flex gap-3">
+        <button
+          type="button"
+          onClick={() => handleAdd(true)}
+          className="h-11 flex-1 border border-[var(--sf-ink)] bg-transparent text-xs uppercase tracking-[0.14em] text-[var(--sf-ink)] transition-colors hover:bg-[var(--sf-ink)] hover:text-white"
+        >
+          Buy Now (COD)
+        </button>
+        <WishlistButton productId={product.id} />
+      </div>
 
       <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--sf-muted)]">SKU: {selected.sku}</p>
     </div>
